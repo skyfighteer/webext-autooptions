@@ -1,6 +1,6 @@
 import { AOError } from "./utils/error";
 import { manifest } from "./config";
-import { isBoolean } from "./utils/helper"
+import * as v from "valibot";
 import { isExtensionUnpacked } from "./config";
 
 const optionsPageTypes = ['fullPage', 'embedded', 'popup'] as const;
@@ -70,7 +70,7 @@ export async function createDefaultConfig(optionsPageType: OptionsPageType, hasI
     }
 
     // manual typecheck for js support
-    if (!isBoolean(hasInstallAction)) {
+    if (!v.is(v.boolean(), hasInstallAction)) {
         throw new AOError('"hasInstallAction" must be a boolean.')
     }
     

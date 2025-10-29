@@ -1,6 +1,7 @@
 import { configHandler, Option } from "./config-handler.ts";
 import { InputBase } from "../inputs/input-base.ts";
 import { autoOptionsConfig, isDebug } from "../config.ts";
+import { debugLog, deDuplicateArray } from "../utils/helper.ts";
 
 export class OptionHandler {
     readonly input: InputBase;
@@ -43,7 +44,7 @@ export class OptionHandler {
     }
 
     public async setUI() {
-        this.input.setDisplayedValue = this.getStoredValue();
+        this.input.setDisplayedValue = this.getStoredOptionValue();
     }
 
     private addValueChangeEL() {
@@ -51,9 +52,7 @@ export class OptionHandler {
 
         // save new value upon change
         this.input.el.addEventListener('change', async () => {
-            if (isDebug) {
-                console.log('Storing', this.input.el);
-            }
+            debugLog('Storing', this.input.el);
             await this.storeOptionValue();
         });
     }
@@ -74,7 +73,7 @@ export class OptionHandler {
     /**
      * Get the stored option-value of input.
      */
-    private getStoredValue(): Option.Value {
+    private getStoredOptionValue(): Option.Value {
         return configHandler.getOptionValue({
             category: this.category,
             name: this.name
@@ -103,7 +102,7 @@ export class OptionHandler {
             return true;
         }
 
-        return this.getOptionValue === this.getStoredValue();
+        return this.getOptionValue === this.getStoredOptionValue();
     }
 }
 
@@ -116,13 +115,9 @@ export async function loadUI() {
 export function getDefaultConfig() {
     let defaultConfig: Record<string, any> = {};
 
-    // get the array of unique categories
-    const categories = [...new Set(supportedOptions
-        .filter(input => input.category !== null)
-        .map(input => input.category))] as string[];
-
-    // add categories to config
-    categories.map(category => defaultConfig[category] = {})
+    const inputCategories = supportedOptions.filter(input => input.category !== null).map(input => input.category) as string[];
+    const categories = deDuplicateArray(inputCategories);
+    categories.forEach(category => defaultConfig[category] = {})
 
     // add settings
     supportedOptions.forEach(option => {

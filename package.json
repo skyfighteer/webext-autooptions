@@ -13,10 +13,9 @@
   "sideEffects": false,
   "scripts": {
     "build:dev": "cross-env NODE_ENV=development node build.mjs",
-    "build:prod": "cross-env NODE_ENV=production node build.mjs & npm run build:api-extractor",
-    
-    "build:api-extractor": "npm run build:types & api-extractor run & rimraf types",
-    "build:types": "tsc --p src/tsconfig.json",
+    "build:prod": "cross-env NODE_ENV=production node build.mjs & npm run build:dts",
+    "build:dts": "npm run build:types & api-extractor run & rimraf types",
+    "build:types": "tsc --p tsconfig.json",
     "npm:test": "npm pack --dry-run",
     "npm:publish": "npm publish"
   },
@@ -35,7 +34,8 @@
   ],
   "dependencies": {
     "compare-versions": "^6.1.1",
-    "deep-object-diff": "^1.1.9"
+    "deep-object-diff": "^1.1.9",
+    "valibot": "^1.1.0"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.50.0",
@@ -44,7 +44,6 @@
     "cross-env": "^7.0.3",
     "esbuild": "^0.25.0",
     "rimraf": "^6.0.1",
-    "typescript": "^5.6.2",
-    "valibot": "^1.0.0-rc.2"
+    "typescript": "^5.6.2"
   }
 }

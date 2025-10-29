@@ -1,7 +1,6 @@
 import type { Configuration, StorageName, SettingDetails, Option, Setting } from "./config-handler";
 import { updatedDiff } from "deep-object-diff";
 import { AOError } from "../utils/error";
-import { isObject } from "../utils/helper";
 
 // ****** INTERNAL  ******** //
 
@@ -91,7 +90,7 @@ export class StoredOptions {
             const [value] = category ? Object.values(diff[category]) : Object.values(diff);
 
             // update cached config
-            this.updateConfiguration({category, name, value});
+            this.#updateConfiguration({category, name, value});
 
             callback({
                 category,
@@ -121,7 +120,7 @@ export class StoredOptions {
 
     // ** INTERNAL ** //
 
-	private updateConfiguration(settingDetails: SettingDetails) {
+	#updateConfiguration(settingDetails: SettingDetails) {
         const { category, name, value } = settingDetails;
 
         if (category !== null) {

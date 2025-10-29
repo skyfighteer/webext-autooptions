@@ -3,6 +3,7 @@ import { getItemFromStorage, setItemInStorage } from "./storage-handler";
 import { handleInputs } from "../inputs/input-base";
 import { autoOptionsConfig, isDebug } from "../config"
 import { onExtensionInstall, isExtensionUpdated, storeExtensionVersion, getUpdatedConfig } from "./lifecycle-handler";
+import { debugLog } from "../utils/helper";
 
 export namespace Option {
   export type Category = string;
@@ -118,9 +119,7 @@ class ConfigHandler {
             // note: check is not strictly necessary, but an optimization
             // to avoid exceeding the MAX_WRITE_OPERATIONS_PER_MINUTE (120) quota
             if (!input.isOnStoredOptionValue) {
-                if (isDebug) {
-                    console.log('Manually saving', input)
-                }
+                debugLog('Manually saving', input);
                 await input.storeOptionValue();
             }
         }

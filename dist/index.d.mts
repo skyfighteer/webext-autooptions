@@ -68,6 +68,7 @@ declare interface SettingDetails {
 declare type StorageName = string;
 
 export declare class StoredOptions {
+    #private;
     storageName: StorageName;
     configuration: Configuration;
     private constructor();
@@ -80,7 +81,6 @@ export declare class StoredOptions {
      */
     onValueChange(callback: (settingDetails: SettingDetails) => void): void;
     getValue<T = Option_2.Value>(settingDetails: GetValue): T;
-    private updateConfiguration;
 }
 
 export { }

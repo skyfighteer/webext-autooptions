@@ -1,6 +1,6 @@
 import { OptionHandler, supportedOptions, type SupportedOptions } from "../handlers/option-handler";
 import { Option } from "../handlers/config-handler";
-import { UnsupportedInputType, UNSUPPORTED_INPUT_TYPES, InputType, INPUT_TYPES } from "./input-types";
+import { UnsupportedInputType, UNSUPPORTED_INPUT_TYPES, type InputType } from "./input-types";
 import { AOFlagProperty, AOValueProperty, AOPropertyPrefix } from "./input-ao-properties";
 import { getDefaultInputValue } from "./default-value";
 import { AOError } from "../utils/error";
@@ -79,7 +79,7 @@ class InputBase {
         this.isBoolean = this.isCheckbox || this.isRadio;
         this.defaultValue = this.getDefaultValue;
 
-        if (this.isSupported) {
+        if (this.isValid) {
             new OptionHandler(this);
         }
     }
@@ -88,12 +88,14 @@ class InputBase {
         return this.el.type === type;
     }
 
-    private get isSupported() {
+    private get isValid() {
         if (this.isIgnored) {
             return false;
         }
 
         // note: invalid types are returned as text internally
+
+        // todo should NOT have "checked" or "value" !!
 
         // no id
         if (!this.el.id) {

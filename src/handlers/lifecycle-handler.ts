@@ -3,7 +3,8 @@ import { manifest, autoOptionsConfig, isDebug } from "../config";
 import { setItemInStorage, getItemFromStorage } from "./storage-handler";
 import { type Configuration } from "./config-handler";
 import { addedDiff, deletedDiff } from "deep-object-diff";
-import { isObject } from "../utils/helper";
+import * as v from "valibot";
+import { debugLog } from "../utils/helper";
 
 export async function onExtensionInstall() {
     await storeExtensionVersion();
@@ -21,9 +22,7 @@ export async function isExtensionUpdated() {
     const isExtensionUpdated = compareVersions(currentVersion, storedVersion) === 1;
     
     if (isExtensionUpdated) {
-        if (isDebug) {
-            console.log(`Extension version updated: ${storedVersion} → ${currentVersion}`);
-        }
+        debugLog(`Extension version updated: ${storedVersion} → ${currentVersion}`);
     }
     
     return isExtensionUpdated;
@@ -46,15 +45,13 @@ export function getUpdatedConfig(_source: Configuration, _target: Configuration)
     const addedKeys = addedDiff(source, target);
     const deletedKeys = deletedDiff(source, target) as Record<string, any>;
 
-    if (isDebug) {
-        console.log('Extension has been updated, migrating settings...')
-        console.log('Removing ', deletedKeys);
-        console.log('Adding ', addedKeys)
-    }
+    debugLog('Extension has been updated, migrating settings...')
+    debugLog('Removing ', deletedKeys);
+    debugLog('Adding ', addedKeys)
 
     // removals
     for (let key in deletedKeys) {
-        const isInsideCategory = isObject(deletedKeys[key]);
+        const isInsideCategory = v.is(v.object({}), deletedKeys[key]);
 
         if (isInsideCategory) {
             // nested-key

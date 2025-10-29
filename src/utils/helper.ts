@@ -1,9 +1,15 @@
-export function hasText(string: string) {
-    return string.trim().length !== 0;
-}
+import { isDebug } from "../config";
 
-export function hasWhiteSpace(string: string) {
-    return (/\s/).test(string);
-}
+export { deDuplicateArray, hasText, hasWhiteSpace } from "../../../sky-helper/dist/index.mjs";
 
-export { isNull, isObject, isBoolean } from "../../../sky-helper/dist/index.mjs"
+const name = chrome.runtime.getManifest().short_name;
+
+export function debugLog(message: string, ...logs: any[]) {
+    if (isDebug) {
+        console.log(`${name} Debug: ${message}`);
+        if (logs) {
+            logs.forEach((log) => console.log(log));
+            console.log("\n")
+        }
+    }
+}
