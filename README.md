@@ -47,13 +47,13 @@ setDefaultConfig('embedded', false);
 ### Options HTML
 The library automatically handles and validates HTML inputs.
 
-- Inputs must have an `id`. Radio inputs require a `name`.
+- All supported inputs require the native HTML `name` attribute, which identifies the setting. Radio inputs with the same `name` are grouped by the browser and AutoOptions.
 - Do NOT use the basic HTML attributes for inputs like `checked` or `value`. Instead, use `data-ao-` attributes for configuration:
   - `data-ao-default`: Marks an input as checked by default.
   - `data-ao-value=""`: Defines a default value for an input.
   - `data-ao-category=""`: Groups inputs under a category.
   - `data-ao-ignore`: Excludes an input from being saved.
-  - Radio inputs use the `name` attribute as the setting name and `data-ao-value` as the stored radio value.
+  - Radio inputs use the native `name` attribute for grouping and as the setting name, and `data-ao-value` as the stored radio value. No `ao-name` attribute is used, so standard HTML radio grouping is preserved.
 
 ### Options Script
 Load the configuration in the options.

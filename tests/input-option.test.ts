@@ -28,19 +28,16 @@ describe("input names", () => {
         InputOption.options = [];
     });
 
-    test("allows unnamed non-radio inputs", () => {
-        document.body.innerHTML = `
-            <input type="text">
-            <input type="number">
-        `;
+    test("requires non-radio inputs to have a name", () => {
+        document.body.innerHTML = `<input type="text">`;
 
-        expect(() => handleInputs()).not.toThrow();
+        expect(() => handleInputs()).toThrow("All inputs must have a 'name' set!");
     });
 
-    test("allows multiple unnamed non-radio inputs", () => {
+    test("allows named non-radio inputs", () => {
         document.body.innerHTML = `
-            <input type="text">
-            <textarea></textarea>
+            <input type="text" name="title">
+            <textarea name="description"></textarea>
         `;
 
         expect(() => handleInputs()).not.toThrow();
@@ -49,6 +46,13 @@ describe("input names", () => {
     test("requires radio inputs to have a name", () => {
         document.body.innerHTML = `<input type="radio">`;
 
-        expect(() => handleInputs()).toThrow("All radio inputs must have a 'name' set!");
+        expect(() => handleInputs()).toThrow("All inputs must have a 'name' set!");
+    });
+
+    test("does not use an input id as a radio value", () => {
+        document.body.innerHTML = `<input type="radio" name="choice" id="legacy-id" value="">`;
+        handleInputs();
+
+        expect(InputOption.options[0].input.getRadioValue()).toBe("");
     });
 });

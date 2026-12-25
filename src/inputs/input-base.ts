@@ -147,11 +147,7 @@ class InputBase {
             return aoValue;
         }
 
-        if ((this.el as HTMLInputElement).value) {
-            return (this.el as HTMLInputElement).value;
-        }
-
-        return this.el.id;
+        return (this.el as HTMLInputElement).value;
     }
 
     //**** DEFAULT VALUE OF INPUT ******/
