@@ -33,15 +33,13 @@ export class InputOption {
     private get getName() {
         const name = this.input.el.name;
 
-        // has no "name"
-        if (!name) {
-            throw new UserError("All inputs must have a 'name' set!", this.input.el);
-        }
-
         if (this.input.isRadio) {
+            if (!name) {
+                throw new UserError("All radio inputs must have a 'name' set!", this.input.el);
+            }
             return name;
         } else {
-            const isDuplicateName = InputOption.options.some(option =>
+            const isDuplicateName = name && InputOption.options.some(option =>
                 !option.input.isRadio &&
                 option.category === this.category &&
                 option.name === name
