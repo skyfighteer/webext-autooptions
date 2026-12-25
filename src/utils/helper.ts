@@ -1,15 +1,9 @@
-import { isDebug } from "../config";
+export const manifest = chrome.runtime.getManifest();
 
-export { deDuplicateArray, hasText, hasWhiteSpace } from "../../../sky-helper/dist/index.mjs";
+export function hasText(value: string): boolean {
+    return value.trim().length > 0;
+}
 
-const name = chrome.runtime.getManifest().short_name;
-
-export function debugLog(message: string, ...logs: any[]) {
-    if (isDebug) {
-        console.log(`${name} Debug: ${message}`);
-        if (logs) {
-            logs.forEach((log) => console.log(log));
-            console.log("\n")
-        }
-    }
+export function hasWhiteSpace(value: string): boolean {
+    return /\s/.test(value);
 }

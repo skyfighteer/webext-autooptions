@@ -1,27 +1,31 @@
-import { AOError } from "./utils/error";
-import { manifest } from "./config";
+import { UserError } from "./utils/error";
+import { manifest } from "./utils/helper";
+import { debugLog } from "./utils/log";
+import { updateExtensionVersion } from "./config/lifecycle";
 import * as v from "valibot";
-import { isExtensionUnpacked } from "./config";
 
-const optionsPageTypes = ['fullPage', 'embedded', 'popup'] as const;
+const optionsPageTypes = ["fullPage", "embedded", "popup"] as const;
 type OptionsPageType = typeof optionsPageTypes[number];
 
 function isServiceWorker() {
-    return 'serviceWorker' in self;
+    return "serviceWorker" in self;
 }
 
 function isStorageAccessAllowed() {
     return chrome.storage !== undefined;
 }
 
+function isExtensionUnpacked() {
+    return !("update_url" in manifest);
+}
+
 function createTab(url: string, active: boolean) {
     chrome.tabs.create({
-        url: url,
-        active: active
+        url,
+        active
     });
 }
 
-// using a function for tree-shaking
 function getOptionsPageUrl(optionType: OptionsPageType) {
     const optionsPageTypesUrl: Record<OptionsPageType, string | undefined> = {
         fullPage: manifest.options_page, // always full tab
@@ -32,53 +36,38 @@ function getOptionsPageUrl(optionType: OptionsPageType) {
     const optionPageTypeUrl = optionsPageTypesUrl[optionType];
 
     if (!optionPageTypeUrl) {
-        throw new AOError('The given options page does not exist. Check your manifest.json file.')
+        throw new UserError("The given options page does not exist. Check your manifest.json file.")
     }
 
     return optionPageTypeUrl;
 }
 
-// *** PUBLIC **** //
-
-// note: the "createDefaultConfig" function might not work under rare circumstances when failing to open a new window
-// and finishing the script inside (like closing the browser right after install, before onInstall listener)
-// the window is like 0.5s even on a slow pc. opening the options anytime after will fix the issue
-
-// note: maybe should support multiple option-types at once
-
-// note: "createDefaultConfig" also migrates config on update. it could be a separate function, but this library is as simple
-// as possible. I see no future reasons, any config for the function that would require it
-
 /**
  * Create the default configuration on the install of the extension.
  * @param optionsPageType - the type of option-page your extension uses with AutoOptions
  * @param hasInstallAction - set to true if you have an "installAction" set inside the options script
- * @public
  */
 export async function createDefaultConfig(optionsPageType: OptionsPageType, hasInstallAction: boolean) {
     if (!isServiceWorker()) {
-        throw new AOError('The "createDefaultConfig" function must be initiated from the background script.');
+        throw new UserError("The 'createDefaultConfig' function must be initiated from the background script.");
     }
 
     if (!isStorageAccessAllowed()) {
-        throw new AOError(`Unable to access chrome storage. Try declaring the "storage" permission in the extension's manifest.`);
+        throw new UserError("Unable to access chrome storage. Try declaring the 'storage' permission in the extension's manifest.");
     }
 
-    // manual typecheck for js support
-    if (!optionsPageTypes.includes(optionsPageType)) {
-        throw new AOError('"OptionsPageType" must be one of the following: "fullPage", "embedded", "popup".');
-    }
-
-    // manual typecheck for js support
-    if (!v.is(v.boolean(), hasInstallAction)) {
-        throw new AOError('"hasInstallAction" must be a boolean.')
-    }
+    // parsing to avoid errors
+    v.parse(v.picklist(optionsPageTypes), optionsPageType);
+    v.parse(v.boolean(), hasInstallAction);
     
-    chrome.runtime.onInstalled.addListener(({ reason }) => {
+    chrome.runtime.onInstalled.addListener(async ({ reason }) => {
         // default config
         if (reason === "install") {
+            await updateExtensionVersion();
+
+            // open bg page
             const url = getOptionsPageUrl(optionsPageType);
-            const isEmbedded = optionsPageType === 'embedded' && manifest.options_ui?.open_in_tab === false;
+            const isEmbedded = optionsPageType === "embedded" && manifest.options_ui?.open_in_tab === false;
 
             if (isEmbedded && hasInstallAction) {
                 chrome.runtime.openOptionsPage();
@@ -89,12 +78,13 @@ export async function createDefaultConfig(optionsPageType: OptionsPageType, hasI
         }
 
         // --- migration ---
-        // note: this function would be triggered when extension is manually updated by dev while testing locally
-        if (isExtensionUnpacked) {
-            return;
-        }
-
         if (reason === "update") {
+            // note: this function would be triggered when extension is manually updated by dev while testing locally
+            if (isExtensionUnpacked()) {
+                debugLog("Skipping migrating configuration on pressing 'update'...");
+                return;
+            }
+
             const url = getOptionsPageUrl(optionsPageType);
             createTab(url, false);
         }

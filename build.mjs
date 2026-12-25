@@ -5,11 +5,7 @@ const isDebug = process.env.NODE_ENV === 'development';
 
 const result = await esbuild.build({
     bundle: true,
-    // minifyWhitespace is disabled to keep tree-shake comments for esbuild when bundling modules
-    // https://github.com/evanw/esbuild/issues/2171
-    minifyWhitespace: false,
-    minifyIdentifiers: !isDebug,
-    minifySyntax: !isDebug,
+    minify: !isDebug,
     format: "esm",
     entryPoints: ["./src/index.mts"],
     outExtension: { '.js': '.mjs' },

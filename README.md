@@ -1,11 +1,11 @@
 # webext-autooptions
 
-Zero-boilerplate wrapper for storing and retrieving user-settings in your Chrome Extension.
+A declarative library for storing and retrieving options for Chrome Extensions. You will never have to use the chrome storage API again.
 
-⚡ Built from scratch – fast, tree-shakeable, and bundler-friendly.\
-🔌 Syncs HTML inputs to extension settings directly. Automatically created default settings.\
-🧠 Supports categories, defaults, exclusions.\
-🛠️ Compatible with both JavaScript and TypeScript projects.
+⚡ Fast. Tiny. Open-source. Tree-shakeable.\
+🔌 Automatically created default settings. Automatic migration on extension update.\
+🧠 Supports categories, defaults, exclusions. Validates your HTML, and prints helpful error messages.\
+🛠️ Full TypeScript (and JavaScript) support, using ES6 modules.
 
 ## Installation
 
@@ -53,6 +53,7 @@ The library automatically handles and validates HTML inputs.
   - `data-ao-value=""`: Defines a default value for an input.
   - `data-ao-category=""`: Groups inputs under a category.
   - `data-ao-ignore`: Excludes an input from being saved.
+  - Radio inputs use the `name` attribute as the setting name and `data-ao-value` as the stored radio value.
 
 ### Options Script
 Load the configuration in the options.
@@ -70,10 +71,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 ```
 
 - `storageName` (Required, string): A unique namespace for storing settings. Each AutoOptions instance in your extension must use a different name.
-- `saveOnChange` (Optional, boolean): If set to `false`, changes will only be saved on user input. Defaults to `true`.
+- `autoSaveOnChange` (Optional, boolean): If set to `false`, changes are saved only when `AO.saveAll()` is called. Defaults to `true`.
 - `installAction` (Optional, function): A function to run once during the initial installation.
 
-If `saveOnChange` is `false`, you can save manually by using:
+If `autoSaveOnChange` is `false`, you can save manually by using:
 
 ```javascript
 AO.saveAll();
@@ -93,6 +94,7 @@ import { StoredOptions } from "webext-autooptions";
 
 const storedOptions = await StoredOptions.get(CONFIG_NAME);
 
+// fires any time a value changes in the options
 storedOptions.onValueChange(settingDetails => {
   const { category, name, value } = settingDetails;
 
@@ -101,11 +103,18 @@ storedOptions.onValueChange(settingDetails => {
   }
 })
 
+// get value of any stored option
 const storedBackgroundColor = storedOptions.getValue({
   category: "ui",
   name: "background-color"
 })
 ```
+
+## Thank you
+- [@sindresorhus/is](https://www.npmjs.com/package/@sindresorhus/is)
+- [compare-versions](https://www.npmjs.com/package/compare-versions)
+- [deep-object-diff](https://www.npmjs.com/package/deep-object-diff)
+- [valibot](https://www.npmjs.com/package/valibot)
 
 ## License
 AutoOptions is released under the MIT License.

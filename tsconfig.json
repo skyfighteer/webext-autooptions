@@ -1,7 +1,9 @@
 {
   "extends": "../../configs/tsconfig-api-extractor.json",
   "compilerOptions": {
-    "outDir": "types/"
+    "rootDir": "./src",
+    "outDir": "types/",
+    "types": ["chrome", "node"]
   },
   "include": ["src/index.mts"]
 }

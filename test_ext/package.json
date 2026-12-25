@@ -6,7 +6,8 @@
   "author": "",
   "type": "module",
   "scripts": {
-    "build:dev": "node build.mjs"
+    "build:dev": "node build.mjs",
+    "build": "node build.mjs --production"
   },
   "devDependencies": {
     "esbuild": "^0.25.0"

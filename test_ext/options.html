@@ -3,56 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HTML5 Input Types</title>
+    <title>AutoOptions Test Extension</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; }
+        fieldset { margin-bottom: 1rem; }
+        label { display: inline-block; min-width: 12rem; margin: .25rem 0; }
+        pre { background: #111; color: #eee; padding: 1rem; min-height: 8rem; white-space: pre-wrap; }
+        button { margin-right: .5rem; }
+    </style>
 </head>
 <body>
-        <label>Text: <input type="HAHAHA" id="fake"></label><br>
+    <h1>AutoOptions Test Extension</h1>
 
-        <label>Text: <input type="text" id="text"></label><br>
+    <fieldset>
+        <legend>Text and basic inputs</legend>
+        <label>Name <input name="name" type="text" data-ao-category="profile" data-ao-value="Sky"></label>
+        <label>Email <input name="email" type="email" data-ao-category="profile" data-ao-value="test@example.com"></label>
+        <label>Phone <input name="phone" type="tel" data-ao-category="profile"></label>
+        <label>Search is ignored <input name="search" type="search" data-ao-category="ignored"></label>
+        <label>Password is ignored <input name="password" type="password" data-ao-category="ignored"></label>
+        <label>Hidden is ignored <input name="hidden" type="hidden" data-ao-category="ignored"></label>
+        <label>Textarea <textarea name="notes" data-ao-category="profile" data-ao-value="Initial notes"></textarea></label>
+    </fieldset>
 
-        <label>Password: <input type="password" id="password"></label><br>
+    <fieldset>
+        <legend>Numeric and date inputs</legend>
+        <label>Number <input name="count" type="number" data-ao-category="numbers" data-ao-value="7"></label>
+        <label>Range <input name="volume" type="range" min="0" max="100" data-ao-category="numbers" data-ao-value="65"></label>
+        <label>Color <input name="accent" type="color" data-ao-category="appearance" data-ao-value="#3b82f6"></label>
+        <label>Date <input name="date" type="date" data-ao-category="dates" data-ao-value="2026-01-01"></label>
+        <label>Datetime <input name="datetime" type="datetime-local" data-ao-category="dates" data-ao-value="2026-01-01T12:30"></label>
+        <label>Month <input name="month" type="month" data-ao-category="dates" data-ao-value="2026-01"></label>
+        <label>Time <input name="time" type="time" data-ao-category="dates" data-ao-value="12:30"></label>
+        <label>Week <input name="week" type="week" data-ao-category="dates" data-ao-value="2026-W01"></label>
+        <label>URL <input name="homepage" type="url" data-ao-category="profile" data-ao-value="https://example.com"></label>
+    </fieldset>
 
-        <label>Email: <input type="email" id="email"></label><br>
+    <fieldset>
+        <legend>Boolean and radio inputs</legend>
+        <label><input name="enabled" type="checkbox" data-ao-category="features" data-ao-default> Enabled</label>
+        <label><input name="notifications" type="checkbox" data-ao-category="features"> Notifications</label>
+        <div>
+            <strong>Theme</strong>
+            <label><input type="radio" name="theme" data-ao-category="appearance" data-ao-value="light" data-ao-default> Light</label>
+            <label><input type="radio" name="theme" data-ao-category="appearance" data-ao-value="dark"> Dark</label>
+            <label><input type="radio" name="theme" data-ao-category="appearance" data-ao-value="system"> System</label>
+        </div>
+    </fieldset>
 
-        <label>Number: <input type="number" id="number"></label><br>
+    <fieldset>
+        <legend>Select inputs</legend>
+        <label>Language
+            <select name="language" data-ao-category="profile" data-ao-value="javascript">
+                <option value="javascript">JavaScript</option>
+                <option value="typescript">TypeScript</option>
+                <option value="python">Python</option>
+            </select>
+        </label>
+        <label>Platforms
+            <select name="platforms" multiple data-ao-category="profile" data-ao-value='["chrome","firefox"]'>
+                <option value="chrome" selected>Chrome</option>
+                <option value="firefox" selected>Firefox</option>
+                <option value="edge">Edge</option>
+            </select>
+        </label>
+    </fieldset>
 
-        <label>Telephone: <input type="tel" id="tel"></label><br>
+    <fieldset>
+        <legend>Ignored inputs</legend>
+        <label><input name="ignored-default" type="text" data-ao-ignore data-ao-value="ignored"></label>
+        <label><input name="ignored-file" type="file" data-ao-category="ignored"></label>
+        <label><button type="button" data-ao-ignore>Ignored button</button></label>
+    </fieldset>
 
-        <label>URL: <input type="url" id="url"></label><br>
+    <button id="save">Save manually</button>
+    <button id="reset">Reset to defaults</button>
+    <button id="refresh">Refresh stored value</button>
 
-        <label>Search: <input type="search" id="search"></label><br>
-
-        <label>Date: <input type="date" id="date"></label><br>
-
-        <label>Time: <input type="time" id="time"></label><br>
-
-        <label>Datetime Local: <input type="datetime-local" id="datetime-local" data-ao-category=""></label><br>
-
-        <label>Month: <input type="month" id="month" data-ao-category="something"></label><br>
-
-        <label>Week: <input type="week" id="week" data-ao-category="something"></label><br>
-
-        <label>Color: <input type="color" id="color" data-ao-category="something"></label><br>
-
-        <label>Range: <input type="range" id="rangeNew" min="0" max="73"></label><br>
-
-        <label>Checkbox: <input type="checkbox" id="checkbox" data-ao-default></label><br>
-
-        <label>Radio Set:</label><br>
-        <label><input type="radio" id="radio1" name="radios" data-ao-default> Option 1</label><br>
-        <label><input type="radio" id="radio2" name="radios">Option 2</label><br>
-
-        <label><input type="radio" id="radioAlone" name="radioAlonelol" data-ao-default>Option Alone</label><br>
-
-        <label>File: <input type="file" id="file"></label><br>
-
-        <label>Hidden: <input type="hidden" id="hidden"></label><br>
-
-        <label>Submit: <input type="submit" id="submit"></label><br>
-
-        <label>Reset: <input type="reset" id="reset"></label><br>
-
-        <label>Button: <input type="button" id="save" value="save"></label><br>
+    <h2>Stored configuration</h2>
+    <pre id="stored-output">Loading...</pre>
+    <h2>Change callback</h2>
+    <pre id="change-output">Waiting...</pre>
     <script src="./dist/options.js"></script>
 </body>
 </html>

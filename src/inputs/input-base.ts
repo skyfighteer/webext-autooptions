@@ -1,137 +1,90 @@
-import { OptionHandler, supportedOptions, type SupportedOptions } from "../handlers/option-handler";
-import { Option } from "../handlers/config-handler";
-import { UnsupportedInputType, UNSUPPORTED_INPUT_TYPES, type InputType } from "./input-types";
-import { AOFlagProperty, AOValueProperty, AOPropertyPrefix } from "./input-ao-properties";
+import { InputOption } from "../options/input-option";
+import { Option } from "../options/option-types";
+import { serialize } from "./serialize";
+import { INPUT_ELEMENT_SELECTORS_EXTENDED, type InputType, UNSUPPORTED_INPUT_TYPES, type HTMLInputElementExtended } from "./input-types";
+import { AOFlagProperty, AOValueProperty, AOPropertyPrefix } from "./ao-properties";
 import { getDefaultInputValue } from "./default-value";
-import { AOError } from "../utils/error";
+import { UserError } from "../utils/error";
 import { hasWhiteSpace, hasText } from "../utils/helper";
 
-type InputValue = string | boolean;
-
 function handleInputs() {
-    const inputElements = Array.from(document.querySelectorAll('input'));
+    const inputElementsExtended = document.querySelectorAll<HTMLInputElementExtended>(INPUT_ELEMENT_SELECTORS_EXTENDED.join(", "));
+    const inputElements = Array.from(inputElementsExtended);
     inputElements.forEach(inputElement => new InputBase(inputElement));
-    validateInputs(supportedOptions);
-}
-
-function validateInputs(supportedOptions: SupportedOptions) {
-    // Check for duplicate IDs among the inputs
-    const checkDuplicateIDs = () => {
-        const IDs = supportedOptions.map(option => option.input.el.id);
-
-        IDs.filter((item, index) => {
-            if (IDs.indexOf(item) !== index) {
-                throw new AOError(`'${item}' is a duplicate ID.`);
-            }
-        });
-    };
-
-    // Handle the case when no supported inputs are found
-    const checkNoInputs = () => {
-        if (supportedOptions.length === 0) {
-            throw new AOError('No supported inputs were found in the document.');
-        }
-    };
-
-    // Exactly ne must be checked by default in every radio group
-    const checkRadioGroups = () => {
-        const radios = supportedOptions.filter(option => option.input.isRadio);
-        const groups = radios.reduce<Record<string, OptionHandler[]>>((groupMap, radio) => {
-            const groupName = radio.name;
-          
-            if (!groupMap[groupName]) {
-              groupMap[groupName] = [];
-            }
-          
-            groupMap[groupName].push(radio);
-          
-            return groupMap;
-          }, {});
-
-        const hasInvalidGroup = Object.values(groups).some(optionHandlers => {
-            const defaultCount = optionHandlers.filter(
-                optionHandler => optionHandler.input.hasAOProperty('default')
-            ).length;
-            return defaultCount !== 1;
-        });
-        
-        if (hasInvalidGroup) {
-            throw new AOError('Every radio input group must have exactly one input with the property "ao-default"!');
-        }
-    }
-
-    checkDuplicateIDs();
-    checkNoInputs();
-    checkRadioGroups();
 }
 
 class InputBase {
-    readonly el: HTMLInputElement;
+    readonly el: HTMLInputElementExtended;
+    readonly type: InputType;
     readonly isCheckbox: boolean;
     readonly isRadio: boolean;
     readonly isBoolean: boolean;
-    readonly defaultValue: InputValue;
+    readonly defaultValue: Option.Value;
 
-    constructor(inputElement: HTMLInputElement) {
+    constructor(inputElement: HTMLInputElementExtended) {
         this.el = inputElement;
-        this.isCheckbox = this.isType('checkbox');
-        this.isRadio = this.isType('radio');
+        this.type = inputElement.type as InputType;
+        this.isCheckbox = this.type === "checkbox";
+        this.isRadio = this.type === "radio";
         this.isBoolean = this.isCheckbox || this.isRadio;
         this.defaultValue = this.getDefaultValue;
+        // this.aoProps = getAoProps();
+
+        if (this.isIgnored) {
+            return;
+        }
 
         if (this.isValid) {
-            new OptionHandler(this);
+            new InputOption(this);
         }
-    }
-
-    private isType(type: InputType) {
-        return this.el.type === type;
     }
 
     private get isValid() {
-        if (this.isIgnored) {
-            return false;
+        // invalid type
+        const propType = this.el.type; // the type property will return "text" on invalid/missing type
+        const attrType = this.el.getAttribute("type");
+        if (propType === "text" && attrType !== "text") {
+            throw new UserError(`'${attrType}' is not a valid 'type' attribute!`, this.el);
         }
 
-        // note: invalid types are returned as text internally
+        // note: not using the default "value" and "checked" attributes to avoid switching on load from "checked" default to loaded values
 
-        // todo should NOT have "checked" or "value" !!
-
-        // no id
-        if (!this.el.id) {
-            throw new AOError('This input must have an ID set.', this.el);
+        // default checked (property is different from attribute)
+        if (this.isBoolean && this.el.hasAttribute("checked")) {
+            throw new UserError("Inputs must not have a 'checked' attribute! Use 'ao-checked' instead!", this.el);
         }
 
-        // no name for radio
-        if (this.isRadio && !this.el.name) {
-            throw new AOError('All radio inputs must have a name set.', this.el);
+        // default value (property is different from attribute)
+        if (!this.isBoolean && this.el.hasAttribute("value")) {
+            throw new UserError("Inputs must not have a 'value' attribute! Use 'ao-value' instead!", this.el);
         }
 
-        // wrong default
+        // default on wrong type
         if (!this.isBoolean && this.hasAOProperty('default')) {
-            throw new AOError('Only boolean inputs can have a "default" ao-property.', this.el);
+            throw new UserError("Only boolean inputs can have the 'default' ao-property!", this.el);
         }
 
-        // wrong value
-        if (this.isBoolean && this.getAOProperty('value') !== null) {
-            throw new AOError('Only non-boolean inputs can have a "value" ao-property.', this.el);
+        // value on wrong type
+        if (this.isCheckbox && this.getAOProperty('value') !== null) {
+            throw new UserError("Checkboxes must not have the 'value' ao-property!", this.el);
         }
 
         return true;
     }
 
     private get isIgnored() {
-        // is excluded because of its type
-        const isTypeUnsupported = UNSUPPORTED_INPUT_TYPES.includes(this.el.type as UnsupportedInputType);
+        // is excluded because of its type (using some instead of includes for TS type-check)
+        const isTypeUnsupported = UNSUPPORTED_INPUT_TYPES.some(t => t === this.type);
 
         // is excluded because of dev request
-        const isIgnoredByDeveloper = this.hasAOProperty('ignore');
+        const isIgnoredByDeveloper = this.hasAOProperty("ignore");
 
-        const isIgnored = isTypeUnsupported || isIgnoredByDeveloper;
-        return isIgnored;
+        return isTypeUnsupported || isIgnoredByDeveloper;
     }
 
     // ********** AO-PROPERTY ***************** //
+
+    // TODO make these constants
 
     public hasAOProperty(AOProperty: AOFlagProperty) {
         return this.el.hasAttribute(`${AOPropertyPrefix}-${AOProperty}`);
@@ -145,11 +98,11 @@ class InputBase {
         }
     
         if (!hasText(AOPropertyValue)) {
-            return null; // Empty or whitespace-only string
+            return null;
         }
-    
-        if (hasWhiteSpace(AOPropertyValue)) {
-            throw new AOError('An ao-property might not contain whitespace.', this.el);
+
+        if (AOProperty === "category" && hasWhiteSpace(AOPropertyValue)) {
+            throw new UserError("The category of an input must not contain any whitespace.", this.el);
         }
     
         return AOPropertyValue;
@@ -158,59 +111,79 @@ class InputBase {
     // ********** CURRENT-VALUE ***************** //
     
     public set setDisplayedValue(optionValue: Option.Value) {
+        // optionvalue = deserialize()
+
         if (this.isCheckbox) {
-            this.el.checked = optionValue as boolean;
+            (this.el as HTMLInputElement).checked = optionValue as boolean;
         } else if (this.isRadio) {
-            const isActive = this.el.id === optionValue;
-            this.el.checked = isActive;
-        } else {
-            this.el.value = optionValue as string;
-        }
-    }
-
-    public get getCurrentValue(): InputValue {
-        if (this.isBoolean) {
-            return this.el.checked;
-        } else {
-            return this.el.value;
-        }
-    }
-
-    //**** DEFAULT VALUE OF INPUT ******/
-
-    private get getDefaultValue(): InputValue {
-        const defaultValue = getDefaultInputValue(this.el);
-
-        if (this.isBoolean) {
-            return this.hasAOProperty('default') ? true : defaultValue; // defaultValue = false
-        } else {
-            return this.getAOProperty('value') ?? defaultValue;
-        }
-    }
-
-    /**
-     * Returns true if the current value matches the default value.
-     */
-    public get isOnDefaultValue(): boolean {
-        return this.getCurrentValue === this.defaultValue;
-    }
-
-    /**
-     * Set the value of the input to the default one. TODO save after
-     */
-    public async setDefaultValue() {
-        if (this.isBoolean) {
-            this.el.checked = this.defaultValue as boolean;
-        } else {
-            this.el.value = this.defaultValue as string;
-
-            // after trying to set to the default value, if the html parser refused to set the value
-            if (!this.isOnDefaultValue) {
-                throw new AOError(`"${this.defaultValue}" is an invalid default value.`, this.el);
+            const radioValue = this.getRadioValue();
+            (this.el as HTMLInputElement).checked = radioValue === optionValue;
+        } else if (this.el instanceof HTMLInputElement || this.el instanceof HTMLTextAreaElement) {
+            this.el.value = String(optionValue);
+        } else if (this.el instanceof HTMLSelectElement) {
+            if (this.el.multiple && Array.isArray(optionValue)) {
+                const selectedValues = new Set(optionValue);
+                Array.from(this.el.options).forEach(option => {
+                    option.selected = selectedValues.has(option.value);
+                });
+            } else {
+                this.el.value = String(optionValue);
             }
         }
     }
 
+    // get serialized value
+    public get getSerializedValue(): Option.Value {
+        return serialize(this.el);
+    }
+
+    public getRadioValue(): string {
+        if (!this.isRadio) {
+            throw new UserError("This input is not a radio.", this.el);
+        }
+
+        const aoValue = this.getAOProperty("value");
+        if (aoValue !== null) {
+            return aoValue;
+        }
+
+        if ((this.el as HTMLInputElement).value) {
+            return (this.el as HTMLInputElement).value;
+        }
+
+        return this.el.id;
+    }
+
+    //**** DEFAULT VALUE OF INPUT ******/
+
+    private get getDefaultValue(): Option.Value {
+        const defaultValue = getDefaultInputValue(this.el);
+
+        if (this.isBoolean) {
+            return this.hasAOProperty("default") ? true : defaultValue;
+        }
+
+        const configuredValue = this.getAOProperty("value");
+        const value = configuredValue ?? defaultValue;
+
+        if (this.el instanceof HTMLSelectElement && this.el.multiple) {
+            if (typeof value === "string") {
+                try {
+                    const parsed = JSON.parse(value);
+                    if (Array.isArray(parsed)) return parsed as string[];
+                } catch {
+                    return value === "" ? [] : value.split(",").map(item => item.trim());
+                }
+            }
+            return Array.isArray(value) ? value : [String(value)];
+        }
+
+        if (this.type === "range") {
+            return typeof value === "number" ? value : Number(value);
+        }
+
+        return value;
+    }
 }
 
 export { handleInputs }

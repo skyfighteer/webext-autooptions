@@ -1,5 +1,4 @@
-import { SupportedInputType } from "./input-types"
-import { Option } from "../handlers/config-handler";
+import { DefaultInputTypeMap, SupportedInputType } from "./input-types"
 
 // get the default range of an HTMLInputElement (type="range")
 function getDefaultRange(input: HTMLInputElement) {
@@ -18,9 +17,18 @@ function getDefaultRange(input: HTMLInputElement) {
     return defaultValue.toString();
 }
 
-// get the default value of supported html input elements
-export function getDefaultInputValue(inputEl: HTMLInputElement) {   
-    const defaultInputValues: Record<SupportedInputType, Option.Value> = {
+export function getDefaultInputValue(inputEl: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
+    if (inputEl instanceof HTMLSelectElement) {
+        return inputEl.type === "select-multiple"
+            ? Array.from(inputEl.options).filter(option => option.selected).map(option => option.value)
+            : inputEl.value;
+    }
+
+    if (inputEl instanceof HTMLTextAreaElement) {
+        return inputEl.value;
+    }
+
+    const defaultInputValues: DefaultInputTypeMap = {
         "checkbox": false,
         "radio": false,
         "color": "#000000",
@@ -34,8 +42,12 @@ export function getDefaultInputValue(inputEl: HTMLInputElement) {
         "text": "",
         "time": "",
         "url": "",
-        "week": ""
-    };
+        "week": "",
+        "textarea": "",
+        "select-one": "",
+        "select-multiple": ""
+    }
 
-    return defaultInputValues[inputEl.type as SupportedInputType];
+    const defaultValue = defaultInputValues[inputEl.type as SupportedInputType];
+    return inputEl.type === "range" ? Number(defaultValue) : defaultValue;
 }

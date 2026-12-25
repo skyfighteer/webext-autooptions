@@ -1,13 +1,17 @@
-import { AOError } from "./utils/error";
+import { UserError } from "./utils/error";
 import * as v from 'valibot';
 
 const AutoOptionsConfigSchema = v.strictObject({
     storageName: v.string(), // mandatory, accepts: string
-    saveOnChange: v.optional(v.boolean(), true), // optional, accepts: boolean | undefined (default: true)
+    autoSaveOnChange: v.optional(v.boolean(), true), // optional, defaults to true
     installAction: v.nullish(v.function(), null) // optional, accepts: function | undefined | null (default: null)
 })
 
-export let autoOptionsConfig: v.InferOutput<typeof AutoOptionsConfigSchema>;
+type ParsedAutoOptionsConfig = v.InferOutput<typeof AutoOptionsConfigSchema>;
+
+export type AutoOptionsConfig = ParsedAutoOptionsConfig;
+
+export let autoOptionsConfig: AutoOptionsConfig;
 
 export function parseAutoOptionsConfig(unknownConfig: unknown) {
     // parse the input
@@ -31,7 +35,7 @@ export function parseAutoOptionsConfig(unknownConfig: unknown) {
             const key = path[0].key;
 
             // invalid value for key error
-            if (issue.expected !== 'never') {
+            if (issue.expected !== "never") {
                 console.error(`Invalid value for '${key}': ${errorMessage}.`);
             } else {
                 console.error(`'${key}' is an invalid key.`)
@@ -39,12 +43,6 @@ export function parseAutoOptionsConfig(unknownConfig: unknown) {
         });
 
         // stop execution and throw an error
-        throw new AOError('Invalid init parameters.');
+        throw new UserError("Invalid init parameters.");
     }
 }
-
-export const isDebug = process.env.NODE_ENV === 'development';
-
-export const manifest = chrome.runtime.getManifest();
-
-export const isExtensionUnpacked = !('update_url' in manifest);

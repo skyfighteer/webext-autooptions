@@ -1,3 +1,3 @@
-export { createDefaultConfig } from "./background.ts";
-export { AutoOptions } from "./options.ts";
-export { StoredOptions } from "./handlers/storage-handler.ts"
+export { createDefaultConfig } from "./background.ts"; // background
+export { AutoOptions } from "./options.ts"; // options
+export { StoredOptions } from "./options/stored-options.ts"; // script
