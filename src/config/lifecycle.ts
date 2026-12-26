@@ -2,6 +2,8 @@ import { compareVersions } from "compare-versions";
 import { debugLog } from "../utils/log";
 import { getMigratedConfig } from "./migrate";
 import { getStoredConfig, loadConfig, resetToDefault, getDefaultConfig } from "./config-handler";
+import { InputOption } from "../options/input-option";
+import type { RadioOptionGroup } from "./migrate";
 import { Configuration } from "../options/option-types";
 import { autoOptionsConfig } from "../config"
 import { manifest } from "../utils/helper";
@@ -50,7 +52,25 @@ export async function handleExtensionLifecycle() {
        await updateExtensionVersion();
        const currentConfiguration = await getStoredConfig() as Configuration;
        const newConfiguration = getDefaultConfig();
-       const updatedConfiguration = getMigratedConfig(currentConfiguration, newConfiguration);
+       const radioOptionGroups = InputOption.options.reduce<RadioOptionGroup[]>((groups, option) => {
+           if (!option.input.isRadio) return groups;
+
+           let group = groups.find(item =>
+               item.category === option.category &&
+               item.name === option.name
+           );
+           if (!group) {
+               group = {
+                   category: option.category,
+                   name: option.name,
+                   values: []
+               };
+               groups.push(group);
+           }
+           group.values.push(option.input.getRadioValue());
+           return groups;
+       }, []);
+       const updatedConfiguration = getMigratedConfig(currentConfiguration, newConfiguration, radioOptionGroups);
        await loadConfig(updatedConfiguration);
        closeCurrentTab();
 

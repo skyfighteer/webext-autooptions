@@ -38,10 +38,17 @@ export class InputOption {
         }
 
         if (this.input.isRadio) {
+            const conflictsWithInput = InputOption.options.some(option =>
+                !option.input.isRadio &&
+                option.category === this.category &&
+                option.name === name
+            );
+            if (conflictsWithInput) {
+                throw new UserError(`There is already an input with the same 'name' '${name}' in the same category.`, this.input.el);
+            }
             return name;
         } else {
             const isDuplicateName = InputOption.options.some(option =>
-                !option.input.isRadio &&
                 option.category === this.category &&
                 option.name === name
             );
@@ -124,7 +131,17 @@ export class InputOption {
             return true;
         }
 
-        return this.getOptionValue === this.getStoredOptionValue();
+        const optionValue = this.getOptionValue;
+        const storedValue = this.getStoredOptionValue();
+
+        if (Array.isArray(optionValue) && Array.isArray(storedValue)) {
+            const sortedOptionValue = [...optionValue].sort();
+            const sortedStoredValue = [...storedValue].sort();
+            return sortedOptionValue.length === sortedStoredValue.length &&
+                sortedOptionValue.every((value, index) => value === sortedStoredValue[index]);
+        }
+
+        return !Array.isArray(optionValue) && !Array.isArray(storedValue) && optionValue === storedValue;
     }
 }
 

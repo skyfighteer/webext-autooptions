@@ -28,7 +28,6 @@ class InputBase {
         this.isRadio = this.type === "radio";
         this.isBoolean = this.isCheckbox || this.isRadio;
         this.defaultValue = this.getDefaultValue;
-        // this.aoProps = getAoProps();
 
         if (this.isIgnored) {
             return;
@@ -69,6 +68,10 @@ class InputBase {
             throw new UserError("Checkboxes must not have the 'value' ao-property!", this.el);
         }
 
+        if (this.isRadio) {
+            this.getRadioValue();
+        }
+
         return true;
     }
 
@@ -83,8 +86,6 @@ class InputBase {
     }
 
     // ********** AO-PROPERTY ***************** //
-
-    // TODO make these constants
 
     public hasAOProperty(AOProperty: AOFlagProperty) {
         return this.el.hasAttribute(`${AOPropertyPrefix}-${AOProperty}`);
@@ -111,8 +112,6 @@ class InputBase {
     // ********** CURRENT-VALUE ***************** //
     
     public set setDisplayedValue(optionValue: Option.Value) {
-        // optionvalue = deserialize()
-
         if (this.isCheckbox) {
             (this.el as HTMLInputElement).checked = optionValue as boolean;
         } else if (this.isRadio) {
@@ -143,11 +142,11 @@ class InputBase {
         }
 
         const aoValue = this.getAOProperty("value");
-        if (aoValue !== null) {
-            return aoValue;
+        if (aoValue === null) {
+            throw new UserError("Radio inputs must have a non-empty 'ao-value' property!", this.el);
         }
 
-        return (this.el as HTMLInputElement).value;
+        return aoValue;
     }
 
     //**** DEFAULT VALUE OF INPUT ******/

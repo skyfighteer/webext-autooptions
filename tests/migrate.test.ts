@@ -197,6 +197,36 @@ describe("MIXED CHANGES", () => {
   });
 });
 
+describe("RADIO CHANGES", () => {
+  test("resets a radio group when its stored choice was removed", () => {
+    const storedConfig = [
+      { category: "appearance", name: "theme", value: "system" }
+    ];
+    const defaultConfig = [
+      { category: "appearance", name: "theme", value: "light" }
+    ];
+    const radioGroups = [
+      { category: "appearance", name: "theme", values: ["light", "dark"] }
+    ];
+
+    expect(getMigratedConfig(storedConfig, defaultConfig, radioGroups)).toStrictEqual(defaultConfig);
+  });
+
+  test("preserves a stored radio choice that still exists", () => {
+    const storedConfig = [
+      { category: "appearance", name: "theme", value: "dark" }
+    ];
+    const defaultConfig = [
+      { category: "appearance", name: "theme", value: "light" }
+    ];
+    const radioGroups = [
+      { category: "appearance", name: "theme", values: ["light", "dark"] }
+    ];
+
+    expect(getMigratedConfig(storedConfig, defaultConfig, radioGroups)).toStrictEqual(storedConfig);
+  });
+});
+
 /**
  * Expect the arrays to equal, ignoring the order of elements
  * @param arr1 Configuration

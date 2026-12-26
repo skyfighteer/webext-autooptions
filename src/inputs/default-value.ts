@@ -1,20 +1,26 @@
 import { DefaultInputTypeMap, SupportedInputType } from "./input-types"
 
-// get the default range of an HTMLInputElement (type="range")
 function getDefaultRange(input: HTMLInputElement) {
-    const min = Number(input.min);
-    const max = Number(input.max);
+    const parsedMin = Number(input.min);
+    const parsedMax = Number(input.max);
+    const min = input.min !== "" && Number.isFinite(parsedMin) ? parsedMin : 0;
+    const max = input.max !== "" && Number.isFinite(parsedMax) ? parsedMax : 100;
 
-    // https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/range#:~:text=min%20attribute.%20The-,algorithm,-for%20determining%20the
-    let defaultValue;
     if (max < min) {
-        defaultValue = min;
-    } else {
-        // https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/range#:~:text=value%2C%20preferring%20to-,round%20numbers%20up,-when%20there%20are
-        defaultValue = Math.round(min + (max - min) / 2)
+        return min.toString();
     }
 
-    return defaultValue.toString();
+    const midpoint = min + (max - min) / 2;
+    if (input.step === "any") {
+        return midpoint.toString();
+    }
+
+    const parsedStep = Number(input.step);
+    const step = input.step !== "any" && parsedStep > 0 && Number.isFinite(parsedStep)
+        ? parsedStep
+        : 1;
+    const defaultValue = min + Math.round((midpoint - min) / step) * step;
+    return Math.min(defaultValue, max).toString();
 }
 
 export function getDefaultInputValue(inputEl: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
@@ -26,6 +32,10 @@ export function getDefaultInputValue(inputEl: HTMLInputElement | HTMLSelectEleme
 
     if (inputEl instanceof HTMLTextAreaElement) {
         return inputEl.value;
+    }
+
+    if (inputEl.type === "range") {
+        return getDefaultRange(inputEl);
     }
 
     const defaultInputValues: DefaultInputTypeMap = {
@@ -49,5 +59,5 @@ export function getDefaultInputValue(inputEl: HTMLInputElement | HTMLSelectEleme
     }
 
     const defaultValue = defaultInputValues[inputEl.type as SupportedInputType];
-    return inputEl.type === "range" ? Number(defaultValue) : defaultValue;
+    return defaultValue;
 }

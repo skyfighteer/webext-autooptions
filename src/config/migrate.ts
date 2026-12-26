@@ -1,7 +1,17 @@
-import { type Configuration } from "../options/option-types";
+import { type Configuration, type Option } from "../options/option-types";
 import { debugLog } from "../utils/log";
 
-export function getMigratedConfig(storedConfiguration: Configuration, defaultConfiguration: Configuration) {
+export interface RadioOptionGroup {
+    category: Option.Category;
+    name: Option.Name;
+    values: string[];
+}
+
+export function getMigratedConfig(
+    storedConfiguration: Configuration,
+    defaultConfiguration: Configuration,
+    radioOptionGroups: readonly RadioOptionGroup[] = []
+) {
     debugLog("Extension has been updated, checking if migration is needed...");
     const migrated: Configuration = [];
 
@@ -11,6 +21,21 @@ export function getMigratedConfig(storedConfiguration: Configuration, defaultCon
             defaultSetting.name === storedSetting.name
         );
         if (stillExists) {
+            const radioGroup = radioOptionGroups.find(group =>
+                group.category === storedSetting.category &&
+                group.name === storedSetting.name
+            );
+            if (radioGroup &&
+                (typeof storedSetting.value !== "string" || !radioGroup.values.includes(storedSetting.value))) {
+                const defaultSetting = defaultConfiguration.find(defaultSetting =>
+                    defaultSetting.category === storedSetting.category &&
+                    defaultSetting.name === storedSetting.name
+                );
+                if (defaultSetting) {
+                    migrated.push({ ...defaultSetting });
+                }
+                continue;
+            }
             migrated.push({ ...storedSetting });
         }
     }

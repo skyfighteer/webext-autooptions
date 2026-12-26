@@ -7,93 +7,101 @@
     }
   };
   var d = chrome.runtime.getManifest();
-  function J(e3) {
+  function W(e3) {
     return e3.trim().length > 0;
   }
   function K(e3) {
     return /\s/.test(e3);
   }
-  var xe = typeof process < "u" && false;
-  function c(e3, ...n) {
-    xe && console.log(`webext-autooptions: ${e3}`, ...n);
+  var Ee = typeof process < "u" && false;
+  function f(e3, ...n) {
+    Ee && console.log(`webext-autooptions: ${e3}`, ...n);
   }
-  var Ee = /^[v^~<>=]*?(\d+)(?:\.([x*]|\d+)(?:\.([x*]|\d+)(?:\.([x*]|\d+))?(?:-([\da-z\-]+(?:\.[\da-z\-]+)*))?(?:\+[\da-z\-]+(?:\.[\da-z\-]+)*)?)?)?$/i;
+  var Ae = /^[v^~<>=]*?(\d+)(?:\.([x*]|\d+)(?:\.([x*]|\d+)(?:\.([x*]|\d+))?(?:-([\da-z\-]+(?:\.[\da-z\-]+)*))?(?:\+[\da-z\-]+(?:\.[\da-z\-]+)*)?)?)?$/i;
   var P = (e3) => {
     if (typeof e3 != "string") throw new TypeError("Invalid argument expected string");
-    let n = e3.match(Ee);
+    let n = e3.match(Ae);
     if (!n) throw new Error(`Invalid argument not valid semver ('${e3}' received)`);
     return n.shift(), n;
   };
-  var W = (e3) => e3 === "*" || e3 === "x" || e3 === "X";
-  var Y = (e3) => {
+  var Y = (e3) => e3 === "*" || e3 === "x" || e3 === "X";
+  var Q = (e3) => {
     let n = parseInt(e3, 10);
     return isNaN(n) ? e3 : n;
   };
   var we = (e3, n) => typeof e3 != typeof n ? [String(e3), String(n)] : [e3, n];
-  var Ae = (e3, n) => {
-    if (W(e3) || W(n)) return 0;
-    let [t, r] = we(Y(e3), Y(n));
+  var _e = (e3, n) => {
+    if (Y(e3) || Y(n)) return 0;
+    let [t, r] = we(Q(e3), Q(n));
     return t > r ? 1 : t < r ? -1 : 0;
   };
   var T = (e3, n) => {
     for (let t = 0; t < Math.max(e3.length, n.length); t++) {
-      let r = Ae(e3[t] || "0", n[t] || "0");
+      let r = _e(e3[t] || "0", n[t] || "0");
       if (r !== 0) return r;
     }
     return 0;
   };
   var j = (e3, n) => {
-    let t = P(e3), r = P(n), i = t.pop(), s = r.pop(), u = T(t, r);
-    return u !== 0 ? u : i && s ? T(i.split("."), s.split(".")) : i || s ? i ? -1 : 1 : 0;
+    let t = P(e3), r = P(n), i = t.pop(), u = r.pop(), s = T(t, r);
+    return s !== 0 ? s : i && u ? T(i.split("."), u.split(".")) : i || u ? i ? -1 : 1 : 0;
   };
-  function Q(e3, n) {
-    c("Extension has been updated, checking if migration is needed...");
-    let t = [];
-    for (let r of e3) n.some((s) => s.category === r.category && s.name === r.name) && t.push({ ...r });
-    for (let r of n) t.some((s) => s.category === r.category && s.name === r.name) || t.push({ ...r });
-    return t;
+  function ee(e3, n, t = []) {
+    f("Extension has been updated, checking if migration is needed...");
+    let r = [];
+    for (let i of e3) if (n.some((s) => s.category === i.category && s.name === i.name)) {
+      let s = t.find((l) => l.category === i.category && l.name === i.name);
+      if (s && (typeof i.value != "string" || !s.values.includes(i.value))) {
+        let l = n.find((c) => c.category === i.category && c.name === i.name);
+        l && r.push({ ...l });
+        continue;
+      }
+      r.push({ ...i });
+    }
+    for (let i of n) r.some((s) => s.category === i.category && s.name === i.name) || r.push({ ...i });
+    return r;
   }
-  var I;
-  var _e = { lang: void 0, message: void 0, abortEarly: void 0, abortPipeEarly: void 0 };
+  var O;
+  var Oe = { lang: void 0, message: void 0, abortEarly: void 0, abortPipeEarly: void 0 };
   function N(e3) {
-    return !e3 && !I ? _e : { lang: e3?.lang ?? I?.lang, message: e3?.message, abortEarly: e3?.abortEarly ?? I?.abortEarly, abortPipeEarly: e3?.abortPipeEarly ?? I?.abortPipeEarly };
+    return !e3 && !O ? Oe : { lang: e3?.lang ?? O?.lang, message: e3?.message, abortEarly: e3?.abortEarly ?? O?.abortEarly, abortPipeEarly: e3?.abortPipeEarly ?? O?.abortPipeEarly };
   }
   var Ie;
-  function Oe(e3) {
+  function Se(e3) {
     return Ie?.get(e3);
   }
-  var Se;
-  function De(e3) {
-    return Se?.get(e3);
+  var De;
+  function Ce(e3) {
+    return De?.get(e3);
   }
-  var Ce;
-  function Pe(e3, n) {
-    return Ce?.get(e3)?.get(n);
+  var Pe;
+  function Te(e3, n) {
+    return Pe?.get(e3)?.get(n);
   }
-  function ee(e3) {
+  function ne(e3) {
     let n = typeof e3;
     return n === "string" ? `"${e3}"` : n === "number" || n === "bigint" || n === "boolean" ? `${e3}` : n === "object" || n === "function" ? (e3 && Object.getPrototypeOf(e3)?.constructor?.name) ?? "null" : n;
   }
   function v(e3, n, t, r, i) {
-    let s = i && "input" in i ? i.input : t.value, u = i?.expected ?? e3.expects ?? null, f = i?.received ?? ee(s), l = { kind: e3.kind, type: e3.type, input: s, expected: u, received: f, message: `Invalid ${n}: ${u ? `Expected ${u} but r` : "R"}eceived ${f}`, requirement: e3.requirement, path: i?.path, issues: i?.issues, lang: r.lang, abortEarly: r.abortEarly, abortPipeEarly: r.abortPipeEarly }, a = e3.kind === "schema", p = i?.message ?? e3.message ?? Pe(e3.reference, l.lang) ?? (a ? De(l.lang) : null) ?? r.message ?? Oe(l.lang);
-    p !== void 0 && (l.message = typeof p == "function" ? p(l) : p), a && (t.typed = false), t.issues ? t.issues.push(l) : t.issues = [l];
+    let u = i && "input" in i ? i.input : t.value, s = i?.expected ?? e3.expects ?? null, l = i?.received ?? ne(u), c = { kind: e3.kind, type: e3.type, input: u, expected: s, received: l, message: `Invalid ${n}: ${s ? `Expected ${s} but r` : "R"}eceived ${l}`, requirement: e3.requirement, path: i?.path, issues: i?.issues, lang: r.lang, abortEarly: r.abortEarly, abortPipeEarly: r.abortPipeEarly }, a = e3.kind === "schema", y = i?.message ?? e3.message ?? Te(e3.reference, c.lang) ?? (a ? Ce(c.lang) : null) ?? r.message ?? Se(c.lang);
+    y !== void 0 && (c.message = typeof y == "function" ? y(c) : y), a && (t.typed = false), t.issues ? t.issues.push(c) : t.issues = [c];
   }
   function g(e3) {
     return e3["~standard"] = { version: 1, vendor: "valibot", validate: (n) => e3["~run"]({ value: n }, N()) }, e3;
   }
-  var je = class extends Error {
+  var Ne = class extends Error {
     constructor(e3) {
       super(e3[0].message), this.name = "ValiError", this.issues = e3;
     }
   };
-  function ne(e3, n, t) {
+  function te(e3, n, t) {
     return typeof e3.fallback == "function" ? e3.fallback(n, t) : e3.fallback;
   }
   function E(e3, n, t) {
     return typeof e3.default == "function" ? e3.default(n, t) : e3.default;
   }
-  function w(e3) {
-    return g({ kind: "schema", type: "boolean", reference: w, expects: "boolean", async: false, message: e3, "~run"(n, t) {
+  function A(e3) {
+    return g({ kind: "schema", type: "boolean", reference: A, expects: "boolean", async: false, message: e3, "~run"(n, t) {
       return typeof n.value == "boolean" ? n.typed = true : v(this, "type", n, t), n;
     } });
   }
@@ -102,13 +110,13 @@
       return typeof n.value == "function" ? n.typed = true : v(this, "type", n, t), n;
     } });
   }
-  function M(e3, n) {
-    return g({ kind: "schema", type: "nullable", reference: M, expects: `(${e3.expects} | null)`, async: false, wrapped: e3, default: n, "~run"(t, r) {
+  function V(e3, n) {
+    return g({ kind: "schema", type: "nullable", reference: V, expects: `(${e3.expects} | null)`, async: false, wrapped: e3, default: n, "~run"(t, r) {
       return t.value === null && (this.default !== void 0 && (t.value = E(this, t, r)), t.value === null) ? (t.typed = true, t) : this.wrapped["~run"](t, r);
     } });
   }
-  function V(e3, n) {
-    return g({ kind: "schema", type: "nullish", reference: V, expects: `(${e3.expects} | null | undefined)`, async: false, wrapped: e3, default: n, "~run"(t, r) {
+  function M(e3, n) {
+    return g({ kind: "schema", type: "nullish", reference: M, expects: `(${e3.expects} | null | undefined)`, async: false, wrapped: e3, default: n, "~run"(t, r) {
       return (t.value === null || t.value === void 0) && (this.default !== void 0 && (t.value = E(this, t, r)), t.value === null || t.value === void 0) ? (t.typed = true, t) : this.wrapped["~run"](t, r);
     } });
   }
@@ -117,28 +125,28 @@
       let i = t.value;
       if (i && typeof i == "object") {
         t.typed = true, t.value = {};
-        for (let s in this.entries) {
-          let u = this.entries[s], f = s in i;
-          if (f || (u.type === "exact_optional" || u.type === "optional" || u.type === "nullish") && u.default !== void 0) {
-            let l = f ? i[s] : E(u), a = u["~run"]({ value: l }, r);
+        for (let u in this.entries) {
+          let s = this.entries[u], l = u in i;
+          if (l || (s.type === "exact_optional" || s.type === "optional" || s.type === "nullish") && s.default !== void 0) {
+            let c = l ? i[u] : E(s), a = s["~run"]({ value: c }, r);
             if (a.issues) {
-              let p = { type: "object", origin: "value", input: i, key: s, value: l };
-              for (let m of a.issues) m.path ? m.path.unshift(p) : m.path = [p], t.issues?.push(m);
+              let y = { type: "object", origin: "value", input: i, key: u, value: c };
+              for (let m of a.issues) m.path ? m.path.unshift(y) : m.path = [y], t.issues?.push(m);
               if (t.issues || (t.issues = a.issues), r.abortEarly) {
                 t.typed = false;
                 break;
               }
             }
-            a.typed || (t.typed = false), t.value[s] = a.value;
-          } else if (u.fallback !== void 0) t.value[s] = ne(u);
-          else if (u.type !== "exact_optional" && u.type !== "optional" && u.type !== "nullish" && (v(this, "key", t, r, { input: void 0, expected: `"${s}"`, path: [{ type: "object", origin: "key", input: i, key: s, value: i[s] }] }), r.abortEarly)) break;
+            a.typed || (t.typed = false), t.value[u] = a.value;
+          } else if (s.fallback !== void 0) t.value[u] = te(s);
+          else if (s.type !== "exact_optional" && s.type !== "optional" && s.type !== "nullish" && (v(this, "key", t, r, { input: void 0, expected: `"${u}"`, path: [{ type: "object", origin: "key", input: i, key: u, value: i[u] }] }), r.abortEarly)) break;
         }
       } else v(this, "type", t, r);
       return t;
     } });
   }
-  function A(e3, n) {
-    return g({ kind: "schema", type: "optional", reference: A, expects: `(${e3.expects} | undefined)`, async: false, wrapped: e3, default: n, "~run"(t, r) {
+  function w(e3, n) {
+    return g({ kind: "schema", type: "optional", reference: w, expects: `(${e3.expects} | undefined)`, async: false, wrapped: e3, default: n, "~run"(t, r) {
       return t.value === void 0 && (this.default !== void 0 && (t.value = E(this, t, r)), t.value === void 0) ? (t.typed = true, t) : this.wrapped["~run"](t, r);
     } });
   }
@@ -147,25 +155,25 @@
       let i = t.value;
       if (i && typeof i == "object") {
         t.typed = true, t.value = {};
-        for (let s in this.entries) {
-          let u = this.entries[s], f = s in i;
-          if (f || (u.type === "exact_optional" || u.type === "optional" || u.type === "nullish") && u.default !== void 0) {
-            let l = f ? i[s] : E(u), a = u["~run"]({ value: l }, r);
+        for (let u in this.entries) {
+          let s = this.entries[u], l = u in i;
+          if (l || (s.type === "exact_optional" || s.type === "optional" || s.type === "nullish") && s.default !== void 0) {
+            let c = l ? i[u] : E(s), a = s["~run"]({ value: c }, r);
             if (a.issues) {
-              let p = { type: "object", origin: "value", input: i, key: s, value: l };
-              for (let m of a.issues) m.path ? m.path.unshift(p) : m.path = [p], t.issues?.push(m);
+              let y = { type: "object", origin: "value", input: i, key: u, value: c };
+              for (let m of a.issues) m.path ? m.path.unshift(y) : m.path = [y], t.issues?.push(m);
               if (t.issues || (t.issues = a.issues), r.abortEarly) {
                 t.typed = false;
                 break;
               }
             }
-            a.typed || (t.typed = false), t.value[s] = a.value;
-          } else if (u.fallback !== void 0) t.value[s] = ne(u);
-          else if (u.type !== "exact_optional" && u.type !== "optional" && u.type !== "nullish" && (v(this, "key", t, r, { input: void 0, expected: `"${s}"`, path: [{ type: "object", origin: "key", input: i, key: s, value: i[s] }] }), r.abortEarly)) break;
+            a.typed || (t.typed = false), t.value[u] = a.value;
+          } else if (s.fallback !== void 0) t.value[u] = te(s);
+          else if (s.type !== "exact_optional" && s.type !== "optional" && s.type !== "nullish" && (v(this, "key", t, r, { input: void 0, expected: `"${u}"`, path: [{ type: "object", origin: "key", input: i, key: u, value: i[u] }] }), r.abortEarly)) break;
         }
         if (!t.issues || !r.abortEarly) {
-          for (let s in i) if (!Object.prototype.hasOwnProperty.call(this.entries, s)) {
-            v(this, "key", t, r, { input: s, expected: "never", path: [{ type: "object", origin: "key", input: i, key: s, value: i[s] }] });
+          for (let u in i) if (!Object.prototype.hasOwnProperty.call(this.entries, u)) {
+            v(this, "key", t, r, { input: u, expected: "never", path: [{ type: "object", origin: "key", input: i, key: u, value: i[u] }] });
             break;
           }
         }
@@ -180,29 +188,29 @@
   }
   function b(e3, n, t) {
     let r = e3["~run"]({ value: n }, N(t));
-    if (r.issues) throw new je(r.issues);
+    if (r.issues) throw new Ne(r.issues);
     return r.value;
   }
-  function te(e3, n, t) {
+  function re(e3, n, t) {
     let r = e3["~run"]({ value: n }, N(t));
     return { typed: r.typed, success: !r.issues, output: r.value, issues: r.issues };
   }
-  var Ne = z({ storageName: k(), autoSaveOnChange: A(w(), true), installAction: V(F(), null) });
-  var y;
-  function re(e3) {
-    let n = te(Ne, e3);
-    if (n.success) y = Object.freeze(n.output);
+  var Fe = z({ storageName: k(), autoSaveOnChange: w(A(), true), installAction: M(F(), null) });
+  var h;
+  function ie(e3) {
+    let n = re(Fe, e3);
+    if (n.success) h = Object.freeze(n.output);
     else throw n.issues.forEach((t) => {
       let r = t.message, i = t?.path;
       if (!i) {
         console.error(r);
         return;
       }
-      let s = i[0].key;
-      t.expected !== "never" ? console.error(`Invalid value for '${s}': ${r}.`) : console.error(`'${s}' is an invalid key.`);
+      let u = i[0].key;
+      t.expected !== "never" ? console.error(`Invalid value for '${u}': ${r}.`) : console.error(`'${u}' is an invalid key.`);
     }), new o("Invalid init parameters.");
   }
-  var h = class e {
+  var p = class e {
     input;
     category;
     name;
@@ -217,9 +225,13 @@
     get getName() {
       let n = this.input.el.name;
       if (!n) throw new o("All inputs must have a 'name' set!", this.input.el);
-      if (this.input.isRadio) return n;
-      if (e.options.some((r) => !r.input.isRadio && r.category === this.category && r.name === n)) throw new o(`There is already an input with the same 'name' '${n}' in the same category.`, this.input.el);
-      return n;
+      if (this.input.isRadio) {
+        if (e.options.some((r) => !r.input.isRadio && r.category === this.category && r.name === n)) throw new o(`There is already an input with the same 'name' '${n}' in the same category.`, this.input.el);
+        return n;
+      } else {
+        if (e.options.some((r) => r.category === this.category && r.name === n)) throw new o(`There is already an input with the same 'name' '${n}' in the same category.`, this.input.el);
+        return n;
+      }
     }
     get getDefaultOptionValue() {
       return this.input.isRadio ? this.input.hasAOProperty("default") ? this.getOptionValue : null : this.input.defaultValue;
@@ -228,27 +240,33 @@
       this.input.setDisplayedValue = this.getStoredOptionValue();
     }
     addValueChangeEL() {
-      y.autoSaveOnChange && this.input.el.addEventListener("change", async () => {
-        c("Storing", this.input.el), await this.storeOptionValue();
+      h.autoSaveOnChange && this.input.el.addEventListener("change", async () => {
+        f("Storing", this.input.el), await this.storeOptionValue();
       });
     }
     async storeOptionValue() {
-      c("details: ", { category: this.category, name: this.name, value: this.getOptionValue }), await se({ category: this.category, name: this.name, value: this.getOptionValue });
+      f("details: ", { category: this.category, name: this.name, value: this.getOptionValue }), await ue({ category: this.category, name: this.name, value: this.getOptionValue });
     }
     getStoredOptionValue() {
-      return ue({ category: this.category, name: this.name });
+      return oe({ category: this.category, name: this.name });
     }
     get getOptionValue() {
       return this.input.isRadio ? this.input.getRadioValue() : this.input.getSerializedValue;
     }
     get isOnStoredOptionValue() {
-      return this.input.isRadio && !this.input.el.checked ? true : this.getOptionValue === this.getStoredOptionValue();
+      if (this.input.isRadio && !this.input.el.checked) return true;
+      let n = this.getOptionValue, t = this.getStoredOptionValue();
+      if (Array.isArray(n) && Array.isArray(t)) {
+        let r = [...n].sort(), i = [...t].sort();
+        return r.length === i.length && r.every((u, s) => u === i[s]);
+      }
+      return !Array.isArray(n) && !Array.isArray(t) && n === t;
     }
   };
-  async function ie() {
-    for (let e3 of h.options) await e3.setUI();
+  async function se() {
+    for (let e3 of p.options) await e3.setUI();
   }
-  function oe(e3) {
+  function le(e3) {
     if (e3 instanceof HTMLInputElement) switch (e3.type) {
       case "checkbox":
       case "radio":
@@ -269,26 +287,27 @@
     }
     throw new Error("Unreachable");
   }
-  var le = ["input", "select", "textarea"];
-  var Fe = ["checkbox", "color", "date", "datetime-local", "email", "month", "number", "radio", "range", "tel", "text", "time", "url", "week", "select-one", "select-multiple", "textarea"];
+  var ce = ["input", "select", "textarea"];
+  var Ve = ["checkbox", "color", "date", "datetime-local", "email", "month", "number", "radio", "range", "tel", "text", "time", "url", "week", "select-one", "select-multiple", "textarea"];
   var $ = ["button", "file", "hidden", "submit", "image", "reset", "password", "search"];
-  var mn = [...Fe, ...$];
-  var U = "data-ao";
-  function Me(e3) {
-    let n = Number(e3.min), t = Number(e3.max), r;
-    return t < n ? r = n : r = Math.round(n + (t - n) / 2), r.toString();
+  var vn = [...Ve, ...$];
+  var G = "data-ao";
+  function ae(e3) {
+    let n = Number(e3.min), t = Number(e3.max), r = e3.min !== "" && Number.isFinite(n) ? n : 0, i = e3.max !== "" && Number.isFinite(t) ? t : 100;
+    if (i < r) return r.toString();
+    let u = r + (i - r) / 2;
+    if (e3.step === "any") return u.toString();
+    let s = Number(e3.step), l = e3.step !== "any" && s > 0 && Number.isFinite(s) ? s : 1, c = r + Math.round((u - r) / l) * l;
+    return Math.min(c, i).toString();
   }
-  function ce(e3) {
-    if (e3 instanceof HTMLSelectElement) return e3.type === "select-multiple" ? Array.from(e3.options).filter((r) => r.selected).map((r) => r.value) : e3.value;
-    if (e3 instanceof HTMLTextAreaElement) return e3.value;
-    let t = { checkbox: false, radio: false, color: "#000000", date: "", "datetime-local": "", email: "", month: "", number: "", range: Me(e3), tel: "", text: "", time: "", url: "", week: "", textarea: "", "select-one": "", "select-multiple": "" }[e3.type];
-    return e3.type === "range" ? Number(t) : t;
+  function fe(e3) {
+    return e3 instanceof HTMLSelectElement ? e3.type === "select-multiple" ? Array.from(e3.options).filter((r) => r.selected).map((r) => r.value) : e3.value : e3 instanceof HTMLTextAreaElement ? e3.value : e3.type === "range" ? ae(e3) : { checkbox: false, radio: false, color: "#000000", date: "", "datetime-local": "", email: "", month: "", number: "", range: ae(e3), tel: "", text: "", time: "", url: "", week: "", textarea: "", "select-one": "", "select-multiple": "" }[e3.type];
   }
-  function ae() {
-    let e3 = document.querySelectorAll(le.join(", "));
-    Array.from(e3).forEach((t) => new G(t));
+  function pe() {
+    let e3 = document.querySelectorAll(ce.join(", "));
+    Array.from(e3).forEach((t) => new U(t));
   }
-  var G = class {
+  var U = class {
     el;
     type;
     isCheckbox;
@@ -296,7 +315,7 @@
     isBoolean;
     defaultValue;
     constructor(n) {
-      this.el = n, this.type = n.type, this.isCheckbox = this.type === "checkbox", this.isRadio = this.type === "radio", this.isBoolean = this.isCheckbox || this.isRadio, this.defaultValue = this.getDefaultValue, !this.isIgnored && this.isValid && new h(this);
+      this.el = n, this.type = n.type, this.isCheckbox = this.type === "checkbox", this.isRadio = this.type === "radio", this.isBoolean = this.isCheckbox || this.isRadio, this.defaultValue = this.getDefaultValue, !this.isIgnored && this.isValid && new p(this);
     }
     get isValid() {
       let n = this.el.type, t = this.el.getAttribute("type");
@@ -305,18 +324,18 @@
       if (!this.isBoolean && this.el.hasAttribute("value")) throw new o("Inputs must not have a 'value' attribute! Use 'ao-value' instead!", this.el);
       if (!this.isBoolean && this.hasAOProperty("default")) throw new o("Only boolean inputs can have the 'default' ao-property!", this.el);
       if (this.isCheckbox && this.getAOProperty("value") !== null) throw new o("Checkboxes must not have the 'value' ao-property!", this.el);
-      return true;
+      return this.isRadio && this.getRadioValue(), true;
     }
     get isIgnored() {
       let n = $.some((r) => r === this.type), t = this.hasAOProperty("ignore");
       return n || t;
     }
     hasAOProperty(n) {
-      return this.el.hasAttribute(`${U}-${n}`);
+      return this.el.hasAttribute(`${G}-${n}`);
     }
     getAOProperty(n) {
-      let t = this.el.getAttribute(`${U}-${n}`);
-      if (t === null || !J(t)) return null;
+      let t = this.el.getAttribute(`${G}-${n}`);
+      if (t === null || !W(t)) return null;
       if (n === "category" && K(t)) throw new o("The category of an input must not contain any whitespace.", this.el);
       return t;
     }
@@ -334,15 +353,16 @@
       } else this.el.value = String(n);
     }
     get getSerializedValue() {
-      return oe(this.el);
+      return le(this.el);
     }
     getRadioValue() {
       if (!this.isRadio) throw new o("This input is not a radio.", this.el);
       let n = this.getAOProperty("value");
-      return n !== null ? n : this.el.value ? this.el.value : this.el.id;
+      if (n === null) throw new o("Radio inputs must have a non-empty 'ao-value' property!", this.el);
+      return n;
     }
     get getDefaultValue() {
-      let n = ce(this.el);
+      let n = fe(this.el);
       if (this.isBoolean) return this.hasAOProperty("default") ? true : n;
       let r = this.getAOProperty("value") ?? n;
       if (this.el instanceof HTMLSelectElement && this.el.multiple) {
@@ -357,32 +377,40 @@
       return this.type === "range" ? typeof r == "number" ? r : Number(r) : r;
     }
   };
-  function fe(e3) {
+  function X(e3) {
     return e3.filter((t) => t.input.isRadio).reduce((t, r) => {
-      let i = r.name;
-      return t[i] || (t[i] = []), t[i].push(r), t;
-    }, {});
+      let i = r.name, u = t.get(i);
+      return u ? u.push(r) : t.set(i, [r]), t;
+    }, /* @__PURE__ */ new Map());
   }
-  function Ve(e3) {
+  function Me(e3) {
     return e3.length === 0;
   }
   function Re(e3) {
-    let n = fe(e3);
-    return Object.values(n).some((t) => t.filter((i) => i.input.hasAOProperty("default")).length !== 1);
+    let n = X(e3);
+    return Array.from(n.values()).some((t) => t.filter((i) => i.input.hasAOProperty("default")).length !== 1);
   }
   function qe(e3) {
-    let n = fe(e3);
-    return Object.values(n).some((t) => {
+    let n = X(e3);
+    return Array.from(n.values()).some((t) => {
       let r = t.map((i) => i.category);
       return new Set(r).size > 1;
     });
   }
-  function pe(e3) {
-    if (Ve(e3)) throw new o("No supported inputs were found in the document.");
+  function ze(e3) {
+    let n = X(e3);
+    return Array.from(n.values()).some((t) => {
+      let r = t.map((i) => i.input.getRadioValue());
+      return new Set(r).size !== r.length;
+    });
+  }
+  function ye(e3) {
+    if (Me(e3)) throw new o("No supported inputs were found in the document.");
     if (Re(e3)) throw new o("Every radio input group must have a single input with the property 'ao-default'!");
     if (qe(e3)) throw new o("Every radio input inside the same group must have the same 'ao-category'!");
+    if (ze(e3)) throw new o("Every radio input inside the same group must have a unique 'ao-value'!");
   }
-  async function O(e3, n) {
+  async function I(e3, n) {
     await chrome.storage.sync.set({ [e3]: n });
   }
   async function x(e3) {
@@ -391,102 +419,106 @@
   }
   var _ = [];
   async function S(e3) {
-    _ = e3, await ye(), await ie();
+    _ = e3, await he(), await se();
   }
-  async function ye() {
-    await O(y.storageName, _);
+  async function he() {
+    await I(h.storageName, _);
   }
   async function D() {
-    return await x(y.storageName);
+    return await x(h.storageName);
   }
-  async function se(e3) {
-    let { category: n, name: t, value: r } = e3, i = _.findIndex((s) => s.category === n && s.name === t);
+  async function ue(e3) {
+    let { category: n, name: t, value: r } = e3, i = _.findIndex((u) => u.category === n && u.name === t);
     if (i !== -1) _[i].value = r;
-    else throw c("Setting is not stored in configuration!"), new Error();
-    await ye();
+    else throw f("Setting is not stored in configuration!"), new Error();
+    await he();
   }
-  function ue(e3) {
+  function oe(e3) {
     let { category: n, name: t } = e3, r = _.find((i) => i.category === n && i.name === t);
     if (r) return r.value;
-    throw c(`Setting "${t}" from category "${n}" was not found in storage!`), new Error();
+    throw f(`Setting "${t}" from category "${n}" was not found in storage!`), new Error();
   }
-  function X() {
+  function H() {
     let e3 = [];
-    return h.options.forEach((n) => {
+    return p.options.forEach((n) => {
       let t = n.category, r = n.name, i = n.defaultOptionValue;
       i !== null && e3.push({ category: t, name: r, value: i });
     }), e3;
   }
   async function C() {
-    let e3 = X();
+    let e3 = H();
     await S(e3);
   }
-  async function he() {
-    if (y.autoSaveOnChange) {
+  async function me() {
+    if (h.autoSaveOnChange) {
       console.warn("Calling 'saveAll()' on AutoOptions is redundant when 'autoSaveOnChange' is enabled.");
       return;
     }
-    for (let e3 of h.options) e3.isOnStoredOptionValue || (c("Manually saving", e3), await e3.storeOptionValue());
+    for (let e3 of p.options) e3.isOnStoredOptionValue || (f("Manually saving", e3), await e3.storeOptionValue());
   }
-  async function me() {
-    h.options = [], ae(), pe(h.options), await ve();
+  async function ve() {
+    p.options = [], pe(), ye(p.options), await ge();
   }
-  function de() {
+  function ke() {
     return d.version;
   }
-  async function ze() {
+  async function Le() {
     return await x("extensionVersion");
   }
-  async function H() {
-    c("Extension version stored"), await O("extensionVersion", de());
+  async function B() {
+    f("Extension version stored"), await I("extensionVersion", ke());
   }
-  function ge() {
+  function de() {
     chrome.tabs.getCurrent((e3) => {
       let n = e3?.id;
       chrome.tabs.remove(n);
     });
   }
-  async function ve() {
+  async function ge() {
     if (await D() === null) {
-      await C(), y.installAction === null ? ge() : (c("There is an install action, keeping the tab open."), await y.installAction());
+      await C(), h.installAction === null ? de() : (f("There is an install action, keeping the tab open."), await h.installAction());
       return;
     }
-    if (await Le()) {
-      await H();
-      let t = await D(), r = X(), i = Q(t, r);
-      await S(i), ge();
+    if (await $e()) {
+      await B();
+      let t = await D(), r = H(), i = p.options.reduce((s, l) => {
+        if (!l.input.isRadio) return s;
+        let c = s.find((a) => a.category === l.category && a.name === l.name);
+        return c || (c = { category: l.category, name: l.name, values: [] }, s.push(c)), c.values.push(l.input.getRadioValue()), s;
+      }, []), u = ee(t, r, i);
+      await S(u), de();
       return;
     }
     let n = await D();
     await S(n);
   }
-  async function Le() {
-    let e3 = de(), n = await ze();
+  async function $e() {
+    let e3 = ke(), n = await Le();
     if (n === null) return false;
     let t = j(e3, n) === 1;
-    return t && c(`Extension version updated: ${n} \u2192 ${e3}`), t;
+    return t && f(`Extension version updated: ${n} \u2192 ${e3}`), t;
   }
-  var B = class {
+  var Z = class {
     constructor(n) {
-      re(n);
+      ie(n);
     }
     async loadConfig() {
-      await me();
+      await ve();
     }
     async resetToDefault() {
       await C();
     }
     async saveAll() {
-      await he();
+      await me();
     }
   };
-  async function Be(e3) {
+  async function Ze(e3) {
     let n = await x(e3);
     if (n !== null) return n;
     throw new o(`No stored configuration was found with the name of "${e3}".`);
   }
-  var Ze = R({ category: A(M(k())), name: k() });
-  var Z = class e2 {
+  var Je = R({ category: w(V(k())), name: k() });
+  var J = class e2 {
     #n;
     #e;
     constructor(n, t) {
@@ -494,23 +526,23 @@
     }
     static async get(n) {
       b(k(), n);
-      let t = await Be(n);
+      let t = await Ze(n);
       return new e2(n, t);
     }
     onValueChange(n) {
       return chrome.storage.onChanged.addListener((t) => {
         let r = t[this.#n];
         if (!r) return;
-        let i = Array.isArray(r.oldValue) ? r.oldValue : [], s = Array.isArray(r.newValue) ? r.newValue : [];
-        for (let u of s) {
-          let f = i.find((l) => l.category === u.category && l.name === u.name);
-          (!f || JSON.stringify(f.value) !== JSON.stringify(u.value)) && (this.#t(u), n(u));
+        let i = Array.isArray(r.oldValue) ? r.oldValue : [], u = Array.isArray(r.newValue) ? r.newValue : [];
+        for (let s of u) {
+          let l = i.find((c) => c.category === s.category && c.name === s.name);
+          (!l || JSON.stringify(l.value) !== JSON.stringify(s.value)) && (this.#t(s), n(s));
         }
       });
     }
     getValue(n) {
-      b(Ze, n);
-      let { category: t = null, name: r } = n, i = this.#e.find((s) => s.category === t && s.name === r);
+      b(Je, n);
+      let { category: t = null, name: r } = n, i = this.#e.find((u) => u.category === t && u.name === r);
       if (i !== void 0) return i.value;
       throw new o(`The option '${r}' is not stored in the '${this.#n}' configuration.`);
     }
@@ -522,7 +554,7 @@
 
   // src/options.ts
   (async () => {
-    const ao = new B({
+    const ao = new Z({
       storageName: "myStoredConfig",
       autoSaveOnChange: false,
       installAction: function() {
@@ -533,14 +565,14 @@
     document.querySelector("#reset")?.addEventListener("click", () => void ao.resetToDefault());
     document.querySelector("#save")?.addEventListener("click", () => void ao.saveAll());
     document.querySelector("#refresh")?.addEventListener("click", refreshOutput);
-    const storedOptions = await Z.get("myStoredConfig");
+    const storedOptions = await J.get("myStoredConfig");
     storedOptions.onValueChange((setting) => {
       const output = document.querySelector("#change-output");
       if (output) output.textContent = JSON.stringify(setting, null, 2);
       void refreshOutput();
     });
     async function refreshOutput() {
-      const fresh = await Z.get("myStoredConfig");
+      const fresh = await J.get("myStoredConfig");
       const storedOutput = document.querySelector("#stored-output");
       if (!storedOutput) return;
       const raw = await chrome.storage.sync.get("myStoredConfig");

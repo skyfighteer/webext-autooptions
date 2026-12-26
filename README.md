@@ -39,18 +39,18 @@ To set this up in the background script, specify:
 - `hasInstallAction` (Required, boolean): Set this option to `true` if your options page defines an `installAction` function, false otherwise.
 
 ```javascript
-import { setDefaultConfig } from "webext-autooptions";
+import { createDefaultConfig } from "webext-autooptions";
 
-setDefaultConfig('embedded', false);
+createDefaultConfig('embedded', false);
 ```
 
 ### Options HTML
 The library automatically handles and validates HTML inputs.
 
-- All supported inputs require the native HTML `name` attribute, which identifies the setting. Radio inputs with the same `name` are grouped by the browser and AutoOptions.
+- All supported, non-ignored inputs require the native HTML `name` attribute, which identifies the setting. Radio inputs are grouped by `name` only; do not use forms to group or separate radio settings. Use different names for distinct radio settings.
 - Do NOT use the basic HTML attributes for inputs like `checked` or `value`. Instead, use `data-ao-` attributes for configuration:
   - `data-ao-default`: Marks an input as checked by default.
-  - `data-ao-value=""`: Defines a default value for an input.
+  - `data-ao-value=""`: Defines a non-radio input's default value or a radio's option value. Every radio requires a non-empty value unique within its group.
   - `data-ao-category=""`: Groups inputs under a category.
   - `data-ao-ignore`: Excludes an input from being saved.
   - Radio inputs use the native `name` attribute for grouping and as the setting name, and `data-ao-value` as the stored radio value. No `ao-name` attribute is used, so standard HTML radio grouping is preserved.

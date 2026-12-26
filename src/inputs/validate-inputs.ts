@@ -4,16 +4,18 @@ import { UserError } from "../utils/error";
 type InputOptions = InputOption[];
 
 // helpers
-function groupRadiosByName(inputOptions: InputOptions): Record<string, InputOption[]> {
+function groupRadiosByName(inputOptions: InputOptions): Map<string, InputOption[]> {
     const radios = inputOptions.filter(option => option.input.isRadio);
-    return radios.reduce<Record<string, InputOption[]>>((groupMap, radio) => {
+    return radios.reduce((groupMap, radio) => {
         const groupName = radio.name;
-        if (!groupMap[groupName]) {
-            groupMap[groupName] = [];
+        const group = groupMap.get(groupName);
+        if (group) {
+            group.push(radio);
+        } else {
+            groupMap.set(groupName, [radio]);
         }
-        groupMap[groupName].push(radio);
         return groupMap;
-    }, {});
+    }, new Map<string, InputOption[]>());
 }
 
 function hasNoInputs(inputOptions: InputOptions) {
@@ -24,7 +26,7 @@ function hasNoInputs(inputOptions: InputOptions) {
 function hasRadioGroupWithoutDefault(inputOptions: InputOptions): boolean {
     const groups = groupRadiosByName(inputOptions);
 
-    return Object.values(groups).some(group => {
+    return Array.from(groups.values()).some(group => {
         const defaultCount = group.filter(option => option.input.hasAOProperty("default")).length;
         return defaultCount !== 1;
     });
@@ -34,9 +36,18 @@ function hasRadioGroupWithoutDefault(inputOptions: InputOptions): boolean {
 function hasRadioGroupWithMixedCategory(inputOptions: InputOptions): boolean {
     const groups = groupRadiosByName(inputOptions);
 
-    return Object.values(groups).some(group => {
+    return Array.from(groups.values()).some(group => {
         const categories = group.map(option => option.category);
         return new Set(categories).size > 1;
+    });
+}
+
+function hasRadioGroupWithDuplicateValue(inputOptions: InputOptions): boolean {
+    const groups = groupRadiosByName(inputOptions);
+
+    return Array.from(groups.values()).some(group => {
+        const values = group.map(option => option.input.getRadioValue());
+        return new Set(values).size !== values.length;
     });
 }
 
@@ -51,5 +62,9 @@ export function validateInputs(inputOptions: InputOptions) {
 
     if (hasRadioGroupWithMixedCategory(inputOptions)) {
         throw new UserError("Every radio input inside the same group must have the same 'ao-category'!");
+    }
+
+    if (hasRadioGroupWithDuplicateValue(inputOptions)) {
+        throw new UserError("Every radio input inside the same group must have a unique 'ao-value'!");
     }
 }
